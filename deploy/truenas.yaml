@@ -1,0 +1,32 @@
+# TrueNAS SCALE (24.10+): Apps → Discover Apps → ⋮ → Install via YAML → paste this and fill in ADMIN_EMAIL / ADMIN_PASSWORD.
+# Reached through the Cloudflare tunnel at https://rider.amproductions.com.au → http://192.168.1.12:31080
+services:
+  rider:
+    image: ghcr.io/adammoss08/rider-builder:latest
+    pull_policy: always
+    restart: unless-stopped
+    environment:
+      ADMIN_EMAIL: ""      # first admin's email — only used while there are no users
+      ADMIN_PASSWORD: ""   # 10+ characters; the app won't start until this is set. Remove after first login if you like.
+      ADMIN_NAME: Admin
+      COOKIE_SECURE: "true"   # HTTPS via Cloudflare
+      TRUST_PROXY: "1"        # trust cloudflared's X-Forwarded-* headers
+      DATA_DIR: /data
+      PORT: "8080"
+    ports:
+      - "31080:8080"
+    volumes:
+      - rider-data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  rider-data:

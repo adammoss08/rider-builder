@@ -1,0 +1,33 @@
+'use strict';
+App.GEAR.mics.push(
+  { brand: 'Behringer', model: 'SL 84C', kind: 'Dynamic', phantom: false, use: 'Vocal' },
+  { brand: 'Behringer', model: 'SL 85S', kind: 'Dynamic', phantom: false, use: 'Vocal (on/off switch)' },
+  { brand: 'Behringer', model: 'SL 75C', kind: 'Dynamic', phantom: false, use: 'Vocal' },
+  { brand: 'Behringer', model: 'BA 85A', kind: 'Dynamic', phantom: false, use: 'Vocal (super cardioid)' },
+  { brand: 'Behringer', model: 'B-5', kind: 'Condenser (small diaphragm)', phantom: true, use: 'Overheads / acoustic' },
+  { brand: 'Behringer', model: 'TM1', kind: 'Condenser (large diaphragm)', phantom: true, use: 'Vocal / studio' },
+  { brand: 'CAD', model: 'D89', kind: 'Dynamic', phantom: false, use: 'Instrument (supercardioid)' },
+  { brand: 'CAD', model: 'Stage 4', kind: 'Drum mic kit', phantom: false, use: 'Drum kit (4-piece)' },
+  { brand: 'CAD', model: 'Stage 7', kind: 'Drum mic kit', phantom: false, use: 'Drum kit (7-piece)' },
+  { brand: 'Shure', model: 'SM86', kind: 'Condenser (large diaphragm)', phantom: true, use: 'Vocal' },
+  { brand: 'Shure', model: 'SM87A', kind: 'Condenser (large diaphragm)', phantom: true, use: 'Vocal' },
+  { brand: 'Shure', model: 'SM27', kind: 'Condenser (large diaphragm)', phantom: true, use: 'Vocal / acoustic' },
+  { brand: 'Shure', model: 'Beta 27', kind: 'Condenser (large diaphragm)', phantom: true, use: 'Vocal' },
+  { brand: 'Shure', model: 'Nexadyne 8/C', kind: 'Condenser (large diaphragm)', phantom: true, use: 'Vocal' },
+);
+App.GEAR.dis.push(
+  { brand: 'Whirlwind', model: 'Director', kind: 'Passive DI', phantom: false, use: 'Instrument' },
+  { brand: 'Whirlwind', model: 'HOTBOX', kind: 'Active DI', phantom: true, use: 'Instrument / reference' },
+  { brand: 'Radial', model: 'SB-6', kind: 'Re-amp / ISO', phantom: false, use: 'Line isolator' },
+  { brand: 'Radial', model: 'PZ-DI', kind: 'Active DI', phantom: false, use: 'Acoustic / piezo' },
+  { brand: 'Samson', model: 'MDA1', kind: 'Active DI', phantom: false, use: 'Instrument (battery or phantom)' },
+  { brand: 'Samson', model: 'MD1 Pro', kind: 'Passive DI', phantom: false, use: 'Instrument' },
+  { brand: 'Samson', model: 'MD2 Pro', kind: 'Stereo DI', phantom: false, use: 'Stereo line / keys' },
+  { brand: 'Samson', model: 'MCD2 Pro', kind: 'USB / laptop DI', phantom: false, use: 'Laptop / phone stereo' },
+  { brand: 'Samson', model: 'Retrack', kind: 'Re-amp / ISO', phantom: false, use: 'Re-amp' },
+  { brand: 'Behringer', model: 'ADI21', kind: 'Active DI', phantom: false, use: 'Instrument' },
+  { brand: 'Avalon', model: 'U7', kind: 'Active DI', phantom: false, use: 'Bass / guitar' },
+  { brand: 'Countryman', model: 'Type 10', kind: 'Passive DI', phantom: false, use: 'Instrument' },
+  { brand: 'Tech 21', model: 'VT Bass DI', kind: 'Active DI', phantom: false, use: 'Bass' },
+  { brand: 'Rolls', model: 'DB25', kind: 'Passive DI', phantom: false, use: 'Instrument' },
+);

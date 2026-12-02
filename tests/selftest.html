@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><title>Rider self-test</title>
+<style>body{font:14px monospace;padding:16px}.p{color:#0a0}.f{color:#c00;font-weight:bold}</style></head>
+<body><h1>Rider self-test</h1>
+<script src="../js/core.js"></script>
+<script src="../js/gear/apexav.js"></script>
+<script src="../js/gear/mics.js"></script>
+<script src="../js/gear/mics-more-a.js"></script>
+<script src="../js/gear/mics-more-b.js"></script>
+<script src="../js/gear/wireless.js"></script>
+<script src="../js/gear/consoles.js"></script>
+<script src="../js/gear/monitors-backline.js"></script>
+<script src="../js/gear/lighting.js"></script>
+<script src="../js/gear/gapfill.js"></script>
+<script src="../js/gear/fill-keys-misc.js"></script>
+<script src="../js/gear/fill-pa-band.js"></script>
+<script src="../js/gear/fill-audio.js"></script>
+<script src="../js/gear/fill-fixtures.js"></script>
+<script src="../js/gear/fill-lx.js"></script>
+<script src="../js/gear/fill-topup.js"></script>
+<script src="../js/gear/phenyx.js"></script>
+<script src="../js/gear/ldsystems.js"></script>
+<script src="../js/gear/nw410.js"></script>
+<script src="../js/pages/overview.js"></script>
+<script src="../js/pages/audio.js"></script>
+<script src="../js/pages/patch.js"></script>
+<script src="../js/pages/stage.js"></script>
+<script src="../js/pages/backline.js"></script>
+<script src="../js/pages/lighting.js"></script>
+<script src="../js/pages/production.js"></script>
+<script src="../js/pages/hospitality.js"></script>
+<script src="../js/pages/conditions.js"></script>
+<script src="../js/pages/summary.js"></script>
+<script src="../js/pages/invoice.js"></script>
+<script src="../js/pages/document.js"></script>
+<script>
+const out = [];
+function check(name, fn) {
+  try { const r = fn(); out.push([r !== false, name + (r === false ? '' : '')]); }
+  catch (e) { out.push([false, name + ' — threw: ' + e.message]); }
+}
+const T = App.invoiceTotals({ gstRegistered: true, depositPct: 0, lines: [{ cat: 'Audio', qty: 2, rateCents: 100000 }], crew: [{ qty: 1, days: 3, rateCents: 45000 }] });
+check('invoiceTotals subtotal 335000', () => T.subtotal === 335000);
+check('invoiceTotals gst 33500', () => T.gst === 33500);
+check('invoiceTotals total 368500', () => T.total === 368500);
+check('invoiceTotals no GST when not registered', () => App.invoiceTotals({ lines: [{ qty: 1, rateCents: 1000 }] }).gst === 0);
+check('mergeEquipment merges duplicates', () => {
+  const m = App.mergeEquipment([{ cat: 'Audio', item: 'SM58', qty: 2, notes: 'a', provider: 'Local' }, { cat: 'Audio', item: 'sm58', qty: 3, notes: 'b', provider: 'Local' },
+    { cat: 'Audio', item: 'SM58', qty: 1, provider: 'Venue' }]);
+  return m.length === 2 && m[0].qty === 5 && m[0].notes === 'a; b';
+});
+if (App.audioCategorise) {
+  check("audioCategorise('Kick In')", () => App.audioCategorise('Kick In') === 'Drums');
+  check("audioCategorise('BV 2')", () => App.audioCategorise('BV 2') === 'Backing vocals');
+  check("audioCategorise('Lead Vox')", () => App.audioCategorise('Lead Vox') === 'Vocals');
+}
+if (App.stageLibrary) check('stageLibrary >= 140', () => App.stageLibrary.length >= 140);
+check('own gear listed before catalogue', () => {
+  App._inv = [{ list: 'mics', brand: 'Zzz', model: 'Own 1', phantom: true }, { list: 'dis', brand: 'Zzz', model: 'Own DI' }];
+  const l = App.gearList(['mics', 'dis']);
+  const r = l[0] === 'Zzz Own 1' && l[1] === 'Zzz Own DI' && l.length > 100 && App.gearFind('Zzz Own 1').phantom === true;
+  App._inv = null; // back to this browser's real inventory
+  return r;
+});
+const festival = {};
+for (const p of App.pages) if (p.key) {
+  check(p.id + ' defaults() is object', () => typeof p.defaults() === 'object' && p.defaults() !== null);
+  if (p.festival) check(p.id + ' festival() is object', () => typeof p.festival() === 'object' && p.festival() !== null);
+  festival[p.key] = p.festival ? p.festival() : p.defaults();
+}
+Object.assign(festival, { id: 'x', done: {} });
+if (App.patchFlowLayout) check('patchFlowLayout returns nodes & edges', () => { const r = App.patchFlowLayout(festival); return !!r && !!r.nodes && !!r.edges; });
+for (const p of App.pages) if (p.print) check(p.id + ' print() returns string', () => typeof p.print(festival) === 'string');
+for (const p of App.pages) if (p.equipment) check(p.id + ' equipment() returns array', () => Array.isArray(p.equipment(festival)));
+const body = document.body;
+for (const [ok, name] of out) body.append(Object.assign(document.createElement('div'), { className: ok ? 'p' : 'f', textContent: (ok ? 'PASS ' : 'FAIL ') + name }));
+body.append(Object.assign(document.createElement('h2'), { textContent: out.filter((x) => !x[0]).length ? 'FAILURES' : 'ALL PASS' }));
+</script></body></html>
