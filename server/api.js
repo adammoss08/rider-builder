@@ -39,6 +39,8 @@ function cleanPassword(p) { if (typeof p !== 'string' || p.length < 10 || p.leng
 function cleanData(d) {
   if (!isObj(d)) throw bad('data must be an object');
   if (JSON.stringify(d).length > MAX_GIG) throw new HttpError(413, 'Gig too large (max 5 MB)');
+  // file ids end up in /api/files/<id> URLs on other users' screens; anything else could path-traverse (e.g. "../gigs/x")
+  if (fileIds(d).some((id) => !ID_RE.test(id))) throw bad('Invalid file id');
   return d;
 }
 const contentDisposition = (kind, name) => {
@@ -88,7 +90,8 @@ function createApi({ db, auth }) {
     const email = String(req.body?.email ?? '').trim().toLowerCase();
     const password = req.body?.password;
     if (typeof password !== 'string' || !email) throw bad('Email and password required');
-    const ipKey = req.ip, emKey = email.slice(0, 254);
+    // email bucket is per email+IP so someone else's wrong guesses can't lock the real user out; the IP cap still applies
+    const ipKey = req.ip, emKey = `${email.slice(0, 254)}|${req.ip}`;
     if (password.length > 1024) throw bad('Password too long');
     if (ipLimit.blocked(ipKey) || emailLimit.blocked(emKey)) return res.status(429).json({ error: 'Too many attempts. Try again later.' });
     // Count the attempt before the async scrypt so parallel guesses can't race past the limit.

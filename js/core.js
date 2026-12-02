@@ -158,10 +158,12 @@ App.duplicate = (id) => api('POST', `/api/gigs/${id}/duplicate`); // {id}
 App.files = {
   put: async (blob) => (await api('POST', `/api/files?gig=${encodeURIComponent(App.gig.id)}`, blob, { raw: true, headers: {
     'Content-Type': blob.type || 'application/octet-stream', 'X-Filename': encodeURIComponent(blob.name || 'file') } })).id,
-  get: async (id) => { const r = await fetch(`/api/files/${id}`, { credentials: 'same-origin' }); return r.ok ? r.blob() : undefined; },
-  url: async (id) => (id ? `/api/files/${id}` : null),
-  del: (id) => api('DELETE', `/api/files/${id}`).catch(() => {}), // already gone is fine
+  // ids come from gig data other people can edit: only well-formed ids may reach a URL (no "../gigs/x")
+  get: async (id) => { if (!FILE_ID.test(id)) return undefined; const r = await fetch(`/api/files/${id}`, { credentials: 'same-origin' }); return r.ok ? r.blob() : undefined; },
+  url: async (id) => (FILE_ID.test(id || '') ? `/api/files/${id}` : null),
+  del: (id) => (FILE_ID.test(id || '') ? api('DELETE', `/api/files/${id}`).catch(() => {}) : Promise.resolve()), // already gone is fine
 };
+const FILE_ID = /^[a-z0-9]{6,32}$/;
 App.logoSrc = async (gig) => (await App.files.url(gig.info?.logoFileId)) || 'assets/apexav-logo.png';
 
 App.upload = ({ label = 'Upload file', accept = '', maxMB = 8, onFile }) => {

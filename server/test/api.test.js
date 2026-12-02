@@ -282,3 +282,13 @@ test('hardening: admin role guards, import auth/validation, long passwords, no-s
   assert.equal(bad.status, 400);
   assert.equal(bad.headers.get('cache-control'), 'no-store');
 });
+
+test('gig data with a malformed file id is rejected (no ../ path traversal into other API routes)', async () => {
+  const a = await loggedIn(ADMIN.email, ADMIN.password);
+  const bad = await a.req('POST', '/api/gigs', { data: { info: { logoFileId: '../gigs/abcdef' } } });
+  assert.equal(bad.status, 400);
+  const ok = await a.req('POST', '/api/gigs', { data: { info: { logoFileId: null }, lighting: { files: [{ fileId: 'abc123def' }] } } });
+  assert.equal(ok.status, 200);
+  const put = await a.req('PUT', `/api/gigs/${ok.body.id}`, { data: { info: { logoFileId: '../users' } }, version: ok.body.version });
+  assert.equal(put.status, 400);
+});
