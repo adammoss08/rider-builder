@@ -51,7 +51,8 @@ const contentDisposition = (kind, name) => {
 function createApi({ db, auth }) {
   const r = express.Router();
   const ipLimit = createLimiter();
-  const emailLimit = createLimiter();
+  const emailLimit = createLimiter(); // per email+IP: 5 — a stranger can only lock out themselves
+  const acctLimit = createLimiter(50); // per email across all IPs: caps spread-out guessing at one account
   const get = (sql, ...a) => db.prepare(sql).get(...a);
   const all = (sql, ...a) => db.prepare(sql).all(...a);
   const run = (sql, ...a) => db.prepare(sql).run(...a);
@@ -91,16 +92,18 @@ function createApi({ db, auth }) {
     const password = req.body?.password;
     if (typeof password !== 'string' || !email) throw bad('Email and password required');
     // email bucket is per email+IP so someone else's wrong guesses can't lock the real user out; the IP cap still applies
-    const ipKey = req.ip, emKey = `${email.slice(0, 254)}|${req.ip}`;
+    // IPv6 grouped by /64 so one host can't rotate addresses; IPv4 as is
+    const ip = req.ip.includes(':') ? req.ip.split(':').slice(0, 4).join(':') + '::/64' : req.ip;
+    const acKey = email.slice(0, 254), ipKey = ip, emKey = `${acKey}|${ip}`;
     if (password.length > 1024) throw bad('Password too long');
-    if (ipLimit.blocked(ipKey) || emailLimit.blocked(emKey)) return res.status(429).json({ error: 'Too many attempts. Try again later.' });
+    if (ipLimit.blocked(ipKey) || emailLimit.blocked(emKey) || acctLimit.blocked(acKey)) return res.status(429).json({ error: 'Too many attempts. Try again later.' });
     // Count the attempt before the async scrypt so parallel guesses can't race past the limit.
-    ipLimit.fail(ipKey); emailLimit.fail(emKey);
+    ipLimit.fail(ipKey); emailLimit.fail(emKey); acctLimit.fail(acKey);
     const u = get('SELECT * FROM users WHERE email = ?', email);
     let ok = false;
     if (u) ok = await verifyPassword(password, u.pass_hash); else await fakeVerify(password);
     if (!ok) return res.status(401).json({ error: 'Wrong email or password' });
-    emailLimit.clear(emKey); ipLimit.clear(ipKey);
+    emailLimit.clear(emKey); ipLimit.clear(ipKey); acctLimit.clear(acKey);
     const csrf = auth.startSession(res, u.id);
     res.json({ user: { id: u.id, email: u.email, name: u.name, role: u.role }, csrf });
   });
