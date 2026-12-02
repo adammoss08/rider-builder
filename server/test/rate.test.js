@@ -45,3 +45,14 @@ test('startup refuses the placeholder admin password', async () => {
   await assert.rejects(createApp({ dataDir: dir, adminEmail: 'a@test.co', adminPassword: 'change-me-please' }), /placeholder/);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('ipBucket: IPv4 and IPv4-mapped as is; IPv6 grouped by expanded /64', () => {
+  const { ipBucket } = require('../auth');
+  assert.equal(ipBucket('203.0.113.5'), '203.0.113.5');
+  assert.equal(ipBucket('::ffff:203.0.113.5'), '203.0.113.5');
+  const a = ipBucket('2001:db8::1'), b = ipBucket('2001:db8:0:0:ffff::9'), c = ipBucket('2001:0db8:0000:0000:1:2:3:4');
+  assert.equal(a, '2001:db8:0:0::/64');
+  assert.equal(a, b); assert.equal(a, c);
+  assert.notEqual(ipBucket('2001:db8:0:1::1'), a);
+  assert.equal(ipBucket('::1'), '0:0:0:0::/64');
+});

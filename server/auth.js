@@ -94,4 +94,15 @@ function createLimiter(max = 5, windowMs = 15 * 60000) {
   };
 }
 
-module.exports = { hashPassword, verifyPassword, fakeVerify, createAuth, createLimiter, newId };
+// Rate-limit key for a client address: IPv4 (incl. IPv4-mapped IPv6) as is, IPv6 by its /64 after expanding "::".
+function ipBucket(ip = '') {
+  const v4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
+  if (v4) return v4[1];
+  if (!ip.includes(':')) return ip;
+  const [head, tail] = ip.split('%')[0].toLowerCase().split('::');
+  const h = head ? head.split(':') : [], t = tail ? tail.split(':') : [];
+  const groups = tail === undefined ? h : [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t];
+  return groups.slice(0, 4).map((g) => parseInt(g || '0', 16).toString(16)).join(':') + '::/64';
+}
+
+module.exports = { hashPassword, verifyPassword, fakeVerify, createAuth, createLimiter, ipBucket, newId };
