@@ -105,8 +105,9 @@ function createApi({ db, auth }) {
     if (u) ok = await verifyPassword(password, u.pass_hash); else await fakeVerify(password);
     if (!ok) return res.status(401).json({ error: 'Wrong email or password' });
     emailLimit.clear(emKey); ipLimit.clear(ipKey);
-    if (!knownIps.has(acKey) && knownIps.size > 10000) knownIps.clear(); // shortcut: memory cap, drops all trust at 10k accounts
-    const set = knownIps.get(acKey) || new Set(); set.add(ip); if (set.size > 20) set.delete(set.values().next().value); knownIps.set(acKey, set);
+    const set = knownIps.get(acKey) || new Set(); set.add(ip); if (set.size > 20) set.delete(set.values().next().value);
+    knownIps.delete(acKey); knownIps.set(acKey, set); // re-insert = most recent; Map keeps insertion order
+    if (knownIps.size > 10000) knownIps.delete(knownIps.keys().next().value); // memory cap: evict least recently used account only
     const csrf = auth.startSession(res, u.id);
     res.json({ user: { id: u.id, email: u.email, name: u.name, role: u.role }, csrf });
   });
