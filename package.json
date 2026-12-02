@@ -4,6 +4,6 @@
   "private": true,
   "type": "commonjs",
   "engines": { "node": ">=22.13" },
-  "scripts": { "start": "node server/index.js", "test": "node --test server/test/" },
+  "scripts": { "start": "node server/index.js", "test": "node --test server/test/*.test.js" },
   "dependencies": { "express": "^5.1.0" }
 }
